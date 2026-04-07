@@ -48,20 +48,20 @@ public class PortfolioManagerApplication {
   //  2. You can use "./gradlew build" to check if your code builds successfully.
 
   public static List<String> mainReadFile(String[] args) throws IOException, URISyntaxException {
-    // List<String> list = new ArrayList<>();
+    List<String> list = new ArrayList<>();
 
-    // String file = args[0];
-    // String contents = readFileAsString(file);
+    String file = args[0];
+    String contents = readFileAsString(file);
 
-    // ObjectMapper objectMapper = getObjectMapper();
-    // PortfolioTrade[] trades = objectMapper.readValue(contents, PortfolioTrade[].class);
-    // for (PortfolioTrade trade : trades) {
-    //     list.add(trade.getSymbol());
-    // }
+    ObjectMapper objectMapper = getObjectMapper();
+    PortfolioTrade[] trades = objectMapper.readValue(contents, PortfolioTrade[].class);
+    for (PortfolioTrade trade : trades) {
+        list.add(trade.getSymbol());
+    }
 
     // return Stream.of(trades).map(PortfolioTrade::getSymbol).collect(Collectors.toList());
-    //  return list;
-      return Collections.emptyList();
+     return list;
+      // return Collections.emptyList();
   }
 
 
