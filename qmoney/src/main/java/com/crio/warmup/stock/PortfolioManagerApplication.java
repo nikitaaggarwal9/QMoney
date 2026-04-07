@@ -23,6 +23,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.apache.logging.log4j.ThreadContext;
 import org.springframework.web.client.RestTemplate;
+import java.util.ArrayList;
+// import java.util.List;
+
 
 
 public class PortfolioManagerApplication {
@@ -45,8 +48,20 @@ public class PortfolioManagerApplication {
   //  2. You can use "./gradlew build" to check if your code builds successfully.
 
   public static List<String> mainReadFile(String[] args) throws IOException, URISyntaxException {
+    // List<String> list = new ArrayList<>();
 
-     return Collections.emptyList();
+    // String file = args[0];
+    // String contents = readFileAsString(file);
+
+    // ObjectMapper objectMapper = getObjectMapper();
+    // PortfolioTrade[] trades = objectMapper.readValue(contents, PortfolioTrade[].class);
+    // for (PortfolioTrade trade : trades) {
+    //     list.add(trade.getSymbol());
+    // }
+
+    // return Stream.of(trades).map(PortfolioTrade::getSymbol).collect(Collectors.toList());
+    //  return list;
+      return Collections.emptyList();
   }
 
 
@@ -113,14 +128,17 @@ public class PortfolioManagerApplication {
   //  Once you are done with above, just run the corresponding test and
   //  make sure its working as expected. use below command to do the same.
   //  ./gradlew test --tests PortfolioManagerApplicationTest.testDebugValues
+  private static String readFileAsString(String filename) throws URISyntaxException, IOException {
+    return new String(Files.readAllBytes(resolveFileFromResources(filename).toPath()), "UTF-8");
+  }
 
   public static List<String> debugOutputs() {
 
      String valueOfArgument0 = "trades.json";
-     String resultOfResolveFilePathArgs0 = "";
-     String toStringOfObjectMapper = "";
-     String functionNameFromTestFileInStackTrace = "";
-     String lineNumberFromTestFileInStackTrace = "";
+     String resultOfResolveFilePathArgs0 = "/home/crio-user/workspace/nikitaaggarwal6600-ME_QMONEY_V2/qmoney/bin/main/trades.json";
+     String toStringOfObjectMapper = "com.fasterxml.jackson.databind.ObjectMapper@6150c3ec";
+     String functionNameFromTestFileInStackTrace = "mainReadFile";
+     String lineNumberFromTestFileInStackTrace = "29";
 
 
     return Arrays.asList(new String[]{valueOfArgument0, resultOfResolveFilePathArgs0,
