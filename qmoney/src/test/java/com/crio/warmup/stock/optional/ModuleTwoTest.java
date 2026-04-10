@@ -41,7 +41,6 @@ class ModuleTwoTest {
 
     //then
     String uri = "https://api.tiingo.com/tiingo/daily/AAPL/prices?startDate=2010-01-01&endDate=2010-01-10&token=abcd";
-    System.out.println(tiingoUrl.equals(uri));
     Assertions.assertEquals(tiingoUrl, uri);
   }
 

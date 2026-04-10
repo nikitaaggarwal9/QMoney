@@ -14,9 +14,9 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Collections;
 import java.util.UUID;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -28,6 +28,11 @@ import java.util.ArrayList;
 
 
 public class PortfolioManagerApplication {
+    private static String token = "58e8d665b828a9d4ced676a7bb325720ecccfa12";
+
+    public static String getToken() {
+      return token;
+    }
 
   // TODO: CRIO_TASK_MODULE_JSON_PARSING
   //  Task:
@@ -127,6 +132,15 @@ public class PortfolioManagerApplication {
    }
 
 
+
+
+
+  // TODO: CRIO_TASK_MODULE_CALCULATIONS
+  //  Now that you have the list of PortfolioTrade and their data, calculate annualized returns
+  //  for the stocks provided in the Json.
+  //  Use the function you just wrote #calculateAnnualizedReturns.
+  //  Return the list of AnnualizedReturns sorted by annualizedReturns in descending order.
+
   // Note:
   // 1. You may need to copy relevant code from #mainReadQuotes to parse the Json.
   // 2. Remember to get the latest quotes from Tiingo API.
@@ -162,7 +176,6 @@ public class PortfolioManagerApplication {
       List<String> closingPrices = new ArrayList<>();
       List<TotalReturnsDto> stockInfo = new ArrayList<>();
       
-      String token = "58e8d665b828a9d4ced676a7bb325720ecccfa12";
       String endDate = args[1];
 
       for(PortfolioTrade t: stocksInfo) {
@@ -204,6 +217,93 @@ public class PortfolioManagerApplication {
      return "https://api.tiingo.com/tiingo/daily/" + trade.getSymbol() + "/prices?startDate=" + trade.getPurchaseDate() + "&endDate=" + endDate + "&token=" + token;
   }
   
+  // TODO:
+  //  Ensure all tests are passing using below command
+  //  ./gradlew test --tests ModuleThreeRefactorTest
+  static Double getOpeningPriceOnStartDate(List<Candle> candles) {
+     return candles.get(0).getOpen();
+  }
+
+
+  public static Double getClosingPriceOnEndDate(List<Candle> candles) {
+     return candles.get(candles.size()-1).getClose();
+  }
+
+
+  public static List<Candle> fetchCandles(PortfolioTrade trade, LocalDate endDate, String token) {
+      RestTemplate restTemplate = new RestTemplate();
+
+      String url = prepareUrl(trade, endDate, token);
+      TiingoCandle[] tc = restTemplate.getForObject(url, TiingoCandle[].class);
+        
+     return Arrays.asList(tc);
+  }
+
+  public static List<AnnualizedReturn> mainCalculateSingleReturn(String[] args)
+      throws IOException, URISyntaxException {
+      RestTemplate restTemplate = new RestTemplate();
+
+        // check if the stock info is present for the endDate
+      List<PortfolioTrade> stocksInfo = readTradesFromJson(args[0]);
+      LocalDate endDate = LocalDate.parse(args[1]);
+      List<AnnualizedReturn> result = new ArrayList<>();
+
+      for(PortfolioTrade trade: stocksInfo) {
+        if(endDate.isBefore(trade.getPurchaseDate())) throw new IllegalArgumentException("Invalid end date!");
+
+        String url = prepareUrl(trade, endDate, token);
+        TiingoCandle[] tc = restTemplate.getForObject(url, TiingoCandle[].class);
+        TiingoCandle startDayInfo = tc[0];
+        TiingoCandle endDayInfo = tc[tc.length-1];
+        // LocalDate actualEndDate = .getDate();
+        AnnualizedReturn ar = calculateAnnualizedReturns(endDayInfo.getDate(), trade, startDayInfo.getOpen(), endDayInfo.getClose());
+        result.add(ar);
+      }
+
+      Collections.sort(result, (a, b)->Double.compare(b.getAnnualizedReturn(), a.getAnnualizedReturn()));
+
+        
+     return result;
+  }
+
+
+  // TODO: CRIO_TASK_MODULE_CALCULATIONS
+  //  Return the populated list of AnnualizedReturn for all stocks.
+  //  Annualized returns should be calculated in two steps:
+  //   1. Calculate totalReturn = (sell_value - buy_value) / buy_value.
+  //      1.1 Store the same as totalReturns
+  //   2. Calculate extrapolated annualized returns by scaling the same in years span.
+  //      The formula is:
+  //      annualized_returns = (1 + total_returns) ^ (1 / total_num_years) - 1
+  //      2.1 Store the same as annualized_returns
+  //  Test the same using below specified command. The build should be successful.
+  //     ./gradlew test --tests PortfolioManagerApplicationTest.testCalculateAnnualizedReturn
+
+  public static AnnualizedReturn calculateAnnualizedReturns(LocalDate endDate,
+      PortfolioTrade trade, Double buyPrice, Double sellPrice) {
+        // Math ma = new Math();
+        long days = ChronoUnit.DAYS.between(trade.getPurchaseDate(), endDate);
+        Double years = days / 365.25;
+        Double profit = sellPrice - buyPrice;
+
+        Double abRe = profit / buyPrice; // Hold period return aka absolute return
+        Double anRe = Math.pow((1+abRe), (1/years))-1;
+
+      return new AnnualizedReturn(trade.getSymbol(), anRe, abRe);
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
   public static void main(String[] args) throws Exception {
     Thread.setDefaultUncaughtExceptionHandler(new UncaughtExceptionHandler());
     ThreadContext.put("runId", UUID.randomUUID().toString());
@@ -214,6 +314,8 @@ public class PortfolioManagerApplication {
 
     printJsonObject(mainReadQuotes(args));
 
+
+    printJsonObject(mainCalculateSingleReturn(args));
 
   }
 }
