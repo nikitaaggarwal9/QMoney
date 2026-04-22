@@ -117,7 +117,7 @@ public class PortfolioManagerImpl implements PortfolioManager {
 
   protected String buildUri(String symbol, LocalDate startDate, LocalDate endDate) {
     String token = "58e8d665b828a9d4ced676a7bb325720ecccfa12";
-    String uriTemplate = "https:api.tiingo.com/tiingo/daily/$SYMBOL/prices?"
+    String uriTemplate = "https://api.tiingo.com/tiingo/daily/$SYMBOL/prices?"
             + "startDate=$STARTDATE&endDate=$ENDDATE&token=$APIKEY";
       
     String url = uriTemplate.replace("$APIKEY", token)
